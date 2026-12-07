@@ -1,7 +1,6 @@
 {
   "name": "home-page",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
@@ -16,7 +15,7 @@
   "quartz": {
     "name": "home-page",
     "displayName": "Home Page",
-    "description": "A one-column, academic-style home page: who you are, selected work and recent writing. Self-contained: it fetches its own Obsidian download totals at build time and depends on no other plugin.",
+    "description": "A Quartz home page with a drifting sky of notes, a profile and recent writing.",
     "version": "0.1.0",
     "quartzVersion": ">=5.2.0",
     "category": [
@@ -24,5 +23,20 @@
     ],
     "defaultEnabled": true,
     "defaultOptions": {}
+  },
+  "description": "A Quartz home page with a drifting sky of notes, a profile and recent writing.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GoBeromsu/Quartaz.git",
+    "directory": "plugins/home-page"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "preact": "^10.0.0"
   }
 }

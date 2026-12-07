@@ -1,7 +1,6 @@
 {
   "name": "obsidian-stats",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
@@ -11,12 +10,12 @@
   },
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=es2022 --outfile=dist/index.js",
-    "test": "tsx --test src/stats.test.ts"
+    "test": "tsx --test src/*.test.ts"
   },
   "quartz": {
     "name": "obsidian-stats",
     "displayName": "Obsidian Stats",
-    "description": "Fetches an author's Obsidian community plugin count and downloads once per build from the official obsidian-releases data, pinned to one commit, and fills {{obsidian.*}} placeholders in notes.",
+    "description": "A Quartz transformer for Obsidian community plugin counts and downloads from one official source commit per build.",
     "version": "0.1.0",
     "quartzVersion": ">=5.2.0",
     "category": [
@@ -25,5 +24,17 @@
     "defaultEnabled": true,
     "defaultOrder": 8,
     "defaultOptions": {}
-  }
+  },
+  "description": "A Quartz transformer for Obsidian community plugin counts and downloads from one official source commit per build.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GoBeromsu/Quartaz.git",
+    "directory": "plugins/obsidian-stats"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
 }

@@ -1,13 +1,33 @@
 # home-page
 
-A one-column, academic-style home page for Quartz: who you are, a few selected
-items, and recent writing, readable at a glance without a split layout.
+An academic-style home page for Quartz: your introduction sits over a drifting
+sky of notes, with selected work and recent writing below.
 
 It is self-contained. It owns its matcher, layout key and styles, and imports
 no other plugin. If another page type (for example
 graph-landing) also matches the same slug, this one wins by `priority: 30`;
 remove `home-page` from the config and the other page type takes the slug
 back with no code change.
+
+## Install
+
+Add this entry under `plugins` in `quartz.config.yaml`, then run
+`npx quartz plugin install --from-config`.
+
+```yaml
+- source:
+    name: home-page
+    repo: https://github.com/GoBeromsu/Quartaz.git
+    subdir: plugins/home-page
+    ref: home-page-v0.1.0
+  enabled: true
+  options:
+    copy:
+      en:
+        name: Your Name
+        role: Researcher and educator
+        bio: ["I study how people build and share knowledge."]
+```
 
 ## Sky
 
@@ -40,7 +60,8 @@ on load is left to the site's dark-mode plugin.
 
 ## Options
 
-See `HomePageOptions` in `src/index.tsx`. Add a `home` entry under
+`options.copy` needs at least one language with a `name`. See `HomePageOptions`
+in `src/index.tsx` for the full options. Add a `home` entry under
 `layout.byPageType` (template `minimal`, empty positions).
 
 ## Development

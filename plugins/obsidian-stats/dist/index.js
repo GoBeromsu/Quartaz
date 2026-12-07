@@ -1,6 +1,5 @@
 // src/index.ts
-import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
 // src/stats.ts
 function summarize(listings, stats, owner, meta) {
@@ -8,7 +7,7 @@ function summarize(listings, stats, owner, meta) {
   const mine = listings.filter((p) => String(p.repo ?? "").toLowerCase().startsWith(prefix)).slice().sort((a, b) => a.id.localeCompare(b.id));
   const plugins = mine.map((p) => {
     const d = stats[p.id]?.downloads;
-    return { id: p.id, name: p.name ?? p.id, ...typeof d === "number" ? { downloads: d } : {} };
+    return { id: p.id, name: p.name ?? p.id, ...typeof d === "number" && Number.isSafeInteger(d) && d >= 0 ? { downloads: d } : {} };
   });
   const complete = plugins.every((p) => typeof p.downloads === "number");
   const total = plugins.reduce((sum, p) => sum + (p.downloads ?? 0), 0);
@@ -44,66 +43,48 @@ async function getJson(url, headers = {}) {
 }
 async function snapshot(owner) {
   const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
-  let ref = "master";
-  let commit;
-  let asOf = (/* @__PURE__ */ new Date()).toISOString();
   try {
     const head = await getJson(`https://api.github.com/repos/${REPO}/commits/master`, headers);
-    if (head.sha) {
-      ref = head.sha;
-      commit = head.sha;
-      asOf = head.commit?.committer?.date ?? asOf;
+    const commit = head.sha;
+    const asOf = head.commit?.committer?.date;
+    if (!commit || !/^[a-f0-9]{40}$/.test(commit) || !asOf || !Number.isFinite(Date.parse(asOf))) {
+      throw new Error("could not pin the official source commit");
     }
-  } catch {
-  }
-  try {
-    const base = `https://raw.githubusercontent.com/${REPO}/${ref}`;
+    const base = `https://raw.githubusercontent.com/${REPO}/${commit}`;
     const [listings, stats] = await Promise.all([
       getJson(`${base}/community-plugins.json`),
       getJson(`${base}/community-plugin-stats.json`)
     ]);
+    if (!Array.isArray(listings) || !stats || typeof stats !== "object" || Array.isArray(stats)) {
+      throw new Error("unexpected upstream data format");
+    }
     return summarize(listings, stats, owner, { commit, asOf });
   } catch (error) {
     console.warn(`obsidian-stats: no snapshot (${error.message})`);
     return void 0;
   }
 }
-var CACHE_DIR = join(process.cwd(), "node_modules", ".cache", "obsidian-stats");
-var FRESH_MS = 10 * 60 * 1e3;
-var reused = false;
-async function shared(owner) {
-  const file = join(CACHE_DIR, `${owner.toLowerCase()}.json`);
-  try {
-    const info = await stat(file);
-    if (Date.now() - info.mtimeMs < FRESH_MS) {
-      reused = true;
-      return JSON.parse(await readFile(file, "utf8"));
-    }
-  } catch {
+var pending = /* @__PURE__ */ new Map();
+function shared(owner) {
+  const key = `quartz:obsidian-stats:v1:${owner}`;
+  const inherited = getEnvironmentData(key);
+  if (inherited) return Promise.resolve(inherited.stats);
+  let task = pending.get(owner);
+  if (!task) {
+    task = snapshot(owner).then((stats) => {
+      setEnvironmentData(key, { stats });
+      if (stats) {
+        console.log(`obsidian-stats: ${stats.count} plugins, ${stats.downloads ?? "?"} downloads @ ${stats.commit}`);
+      }
+      return stats;
+    });
+    pending.set(owner, task);
   }
-  const fresh = await snapshot(owner);
-  if (fresh) {
-    try {
-      await mkdir(CACHE_DIR, { recursive: true });
-      const tmp = `${file}.${process.pid}.tmp`;
-      await writeFile(tmp, JSON.stringify(fresh));
-      await rename(tmp, file);
-    } catch {
-    }
-  }
-  return fresh;
+  return task;
 }
-var cache = /* @__PURE__ */ new Map();
 var ObsidianStatsPlugin = async (opts) => {
-  const owner = opts?.owner;
-  const first = owner !== void 0 && !cache.has(owner);
-  if (owner && first) cache.set(owner, shared(owner));
-  const stats = owner ? await cache.get(owner) : void 0;
-  if (stats && first && !reused) {
-    console.log(
-      `obsidian-stats: ${stats.count} plugins, ${stats.downloads ?? "?"} downloads @ ${stats.commit?.slice(0, 7) ?? "master"}`
-    );
-  }
+  const owner = opts?.owner?.trim().toLowerCase();
+  const stats = owner ? await shared(owner) : void 0;
   const values = placeholders(stats);
   return {
     name: "ObsidianStats",

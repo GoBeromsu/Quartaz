@@ -31,7 +31,7 @@ export function summarize(
     .sort((a, b) => a.id.localeCompare(b.id))
   const plugins = mine.map((p) => {
     const d = stats[p.id]?.downloads
-    return { id: p.id, name: p.name ?? p.id, ...(typeof d === "number" ? { downloads: d } : {}) }
+    return { id: p.id, name: p.name ?? p.id, ...(typeof d === "number" && Number.isSafeInteger(d) && d >= 0 ? { downloads: d } : {}) }
   })
   const complete = plugins.every((p) => typeof p.downloads === "number")
   const total = plugins.reduce((sum, p) => sum + (p.downloads ?? 0), 0)

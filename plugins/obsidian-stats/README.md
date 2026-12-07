@@ -5,11 +5,18 @@ community plugins from the official
 [obsidian-releases](https://github.com/obsidianmd/obsidian-releases) files.
 Both files are read at the same commit (the branch head at build time), so
 every page in a build shows the same numbers and the commit is recorded.
-Quartz workers share one snapshot through
-`node_modules/.cache/obsidian-stats/` (reused for 10 minutes).
+Quartz parsing workers inherit the build's snapshot without making their own requests.
+If the source commit cannot be resolved, no statistics are emitted.
+
+Add this entry under `plugins` in `quartz.config.yaml`, then run
+`npx quartz plugin install --from-config`.
 
 ```yaml
-- source: ./plugins/obsidian-stats
+- source:
+    name: obsidian-stats
+    repo: https://github.com/GoBeromsu/Quartaz.git
+    subdir: plugins/obsidian-stats
+    ref: obsidian-stats-v0.1.0
   enabled: true
   options:
     owner: GoBeromsu
