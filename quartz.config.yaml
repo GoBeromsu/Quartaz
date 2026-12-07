@@ -59,7 +59,11 @@ plugins:
   - source: ./plugins/permalink-slug
     enabled: true
     order: 7
-  - source: ./plugins/obsidian-stats
+  - source:
+      name: obsidian-stats
+      repo: https://github.com/GoBeromsu/Quartaz.git
+      subdir: plugins/obsidian-stats
+      ref: obsidian-stats-v0.1.0
     enabled: true
     order: 8
     options:
@@ -123,7 +127,11 @@ plugins:
     enabled: true
   - source: "@quartz-community/alias-redirects"
     enabled: true
-  - source: ./plugins/home-page
+  - source:
+      name: home-page
+      repo: https://github.com/GoBeromsu/Quartaz.git
+      subdir: plugins/home-page
+      ref: home-page-v0.1.0
     enabled: true
     options:
       photo:

@@ -30,6 +30,32 @@
       "resolved": "/Users/beomsu/Documents/Obsidian/Blog/plugins/permalink-slug",
       "commit": "local",
       "installedAt": "2026-10-22T06:58:48.722Z"
+    },
+    "home-page": {
+      "source": {
+        "name": "home-page",
+        "repo": "https://github.com/GoBeromsu/Quartaz.git",
+        "subdir": "plugins/home-page",
+        "ref": "home-page-v0.1.0"
+      },
+      "resolved": "https://github.com/GoBeromsu/Quartaz.git",
+      "commit": "37d4d8b95a5978e451aebf5f32706f3918432968",
+      "ref": "home-page-v0.1.0",
+      "subdir": "plugins/home-page",
+      "installedAt": "2026-12-07T15:12:37.349Z"
+    },
+    "obsidian-stats": {
+      "source": {
+        "name": "obsidian-stats",
+        "repo": "https://github.com/GoBeromsu/Quartaz.git",
+        "subdir": "plugins/obsidian-stats",
+        "ref": "obsidian-stats-v0.1.0"
+      },
+      "resolved": "https://github.com/GoBeromsu/Quartaz.git",
+      "commit": "37d4d8b95a5978e451aebf5f32706f3918432968",
+      "ref": "obsidian-stats-v0.1.0",
+      "subdir": "plugins/obsidian-stats",
+      "installedAt": "2026-12-07T15:12:37.249Z"
     }
   }
 }
