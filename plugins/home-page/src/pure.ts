@@ -113,8 +113,15 @@ export function buildConstellation(
 ): Constellation {
   const skip = new Set(opts.skipSlugs ?? [])
   const usable = notes
-    .filter((n) => typeof n.slug === "string" && !skip.has(n.slug) && !n.slug.startsWith("tags/"))
-    .filter((n) => n.frontmatter?.unlisted !== true && n.frontmatter?.draft !== true)
+    .filter((n) => {
+      if (typeof n.slug !== "string" || skip.has(n.slug)) return false
+      const slug = n.slug.toLowerCase()
+      // System and folder pages are not notes anyone wants to open from the sky.
+      if (slug === "404" || slug.startsWith("tags/") || slug === "index" || slug.endsWith("/index")) return false
+      if (slug.startsWith("inbox/") || slug.includes("/inbox/") || slug.includes("_attachments")) return false
+      const fm = n.frontmatter ?? {}
+      return fm.unlisted !== true && fm.draft !== true && fm.publish !== false
+    })
     .slice()
     .sort((a, b) => String(a.slug).localeCompare(String(b.slug)))
     .slice(0, Math.max(0, opts.maxNodes))

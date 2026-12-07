@@ -26,6 +26,8 @@ export interface HomeCopy {
   toggleLabel?: string
   themeLabel?: string
   skyHint?: string
+  skyPause?: string
+  skyPlay?: string
 }
 
 export interface HomePageOptions {
@@ -90,7 +92,7 @@ const css = `
 .hp-links{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;margin:.9rem 0 0;font-size:.97rem}
 .hp-links a{color:var(--secondary);font-weight:560}
 .hp-links a:hover{text-decoration:underline;text-underline-offset:3px}
-.hp-hint{margin:.9rem 0 0;font-size:.8rem;color:var(--gray)}
+.hp-hint{margin:.9rem 0 0;font-size:.8rem;color:var(--gray)}.hp-sky-btn{background:none;border:0;padding:0;font:inherit;color:var(--gray);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hp-sky-btn:hover{color:var(--secondary)}
 .hp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 3.5rem;padding:1.5rem 0 4rem}
 @media (min-width:960px){.hp-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
 .hp-sec{margin-top:2rem}
@@ -113,7 +115,7 @@ const skyScript = `(function(){
 function rnd(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return function(){h+=0x6D2B79F5;var t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function start(){var c=document.querySelector("[data-hp-sky]");if(!c)return;var data;try{data=JSON.parse(c.getAttribute("data-hp-sky"))}catch(e){return}
 var ctx=c.getContext("2d");if(!ctx)return;var root=c.closest("[data-hp]");var tip=root.querySelector(".hp-tip");
-var still=matchMedia("(prefers-reduced-motion: reduce)").matches;var W=0,H=0,dpr=1,raf=0,visible=true,hover=-1,colors={};
+var still=matchMedia("(prefers-reduced-motion: reduce)").matches;var paused=false;try{paused=localStorage.getItem("home-sky")==="paused"}catch(e){}var W=0,H=0,dpr=1,raf=0,visible=true,hover=-1,colors={},last=0;
 var N=data.nodes.map(function(n){var r=rnd(n[0]);return{slug:n[0],title:n[1],x:r(),y:r(),vx:(r()-.5)*.00006,vy:(r()-.5)*.00004,s:.6+r()*1.4,p:r()*6.28,deg:0}});
 var E=data.edges;for(var i=0;i<E.length;i++)N[E[i]].deg++;
 function theme(){var cs=getComputedStyle(document.documentElement);colors.dot=cs.getPropertyValue("--gray").trim()||"#888";colors.line=cs.getPropertyValue("--lightgray").trim()||"#ccc";colors.hot=cs.getPropertyValue("--secondary").trim()||"#a52142"}
@@ -121,17 +123,17 @@ function size(){var r=c.getBoundingClientRect();dpr=Math.min(2,window.devicePixe
 function draw(t){ctx.clearRect(0,0,W,H);var R=Math.min(220,W*.16);
 ctx.lineWidth=1;for(var i=0;i<E.length;i+=2){var a=N[E[i]],b=N[E[i+1]];var ax=a.x*W,ay=a.y*H,bx=b.x*W,by=b.y*H;var d=Math.hypot(ax-bx,ay-by);if(d>R)continue;var hot=hover===E[i]||hover===E[i+1];ctx.globalAlpha=hot?.9:(1-d/R)*.5;ctx.strokeStyle=hot?colors.hot:colors.line;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}
 for(var j=0;j<N.length;j++){var n=N[j];var tw=still?1:.65+.35*Math.sin(t*.0012+n.p);var r=n.s+Math.min(2.2,n.deg*.25);ctx.globalAlpha=j===hover?1:.35+.45*tw;ctx.fillStyle=j===hover?colors.hot:colors.dot;ctx.beginPath();ctx.arc(n.x*W,n.y*H,j===hover?r+1.5:r,0,6.283);ctx.fill()}ctx.globalAlpha=1}
-function step(t){if(!visible){raf=0;return}for(var i=0;i<N.length;i++){var n=N[i];n.x+=n.vx*16;n.y+=n.vy*16;if(n.x<-.02)n.x=1.02;if(n.x>1.02)n.x=-.02;if(n.y<-.02)n.y=1.02;if(n.y>1.02)n.y=-.02}draw(t);raf=requestAnimationFrame(step)}
+function step(t){if(!visible||paused){raf=0;last=0;return}if(last&&t-last<32){raf=requestAnimationFrame(step);return}var dt=last?Math.min(64,t-last):16;last=t;for(var i=0;i<N.length;i++){var n=N[i];n.x+=n.vx*dt;n.y+=n.vy*dt;if(n.x<-.02)n.x=1.02;if(n.x>1.02)n.x=-.02;if(n.y<-.02)n.y=1.02;if(n.y>1.02)n.y=-.02}draw(t);raf=requestAnimationFrame(step)}
 function pick(e){var r=c.getBoundingClientRect();var x=e.clientX-r.left,y=e.clientY-r.top;var best=-1,bd=14;for(var i=0;i<N.length;i++){var d=Math.hypot(N[i].x*W-x,N[i].y*H-y);if(d<bd){bd=d;best=i}}return{i:best,x:x,y:y}}
-function move(e){if(e.target.closest&&e.target.closest("a,button,p,h1"))return out();var p=pick(e);hover=p.i;root.style.cursor=p.i>=0?"pointer":"";if(tip){if(p.i>=0){tip.textContent=N[p.i].title;tip.style.left=p.x+"px";tip.style.top=p.y+"px";tip.hidden=false}else tip.hidden=true}if(still)draw(0)}
+function fg(e){var r=c.getBoundingClientRect();if(e.clientY>r.bottom||e.clientY<r.top)return true;return!!(e.target.closest&&e.target.closest("a,button,p,h1,h2,ul,li,.hp-intro,.hp-top,.hp-grid,.hp-links"))}function move(e){if(fg(e))return out();var p=pick(e);hover=p.i;root.style.cursor=p.i>=0?"pointer":"";if(tip){if(p.i>=0){tip.textContent=N[p.i].title;tip.style.left=p.x+"px";tip.style.top=p.y+"px";tip.hidden=false}else tip.hidden=true}if(still)draw(0)}
 function out(){hover=-1;root.style.cursor="";if(tip)tip.hidden=true;if(still)draw(0)}
-function click(e){if(e.target.closest&&e.target.closest("a,button"))return;var p=pick(e);if(p.i>=0)window.location.assign("/"+N[p.i].slug)}
-theme();size();if(still)draw(0);else raf=requestAnimationFrame(step);
+function click(e){if(fg(e))return;var sel=window.getSelection&&String(window.getSelection());if(sel)return;var p=pick(e);if(p.i>=0)window.location.assign("/"+N[p.i].slug)}
+var pb=root.querySelectorAll("[data-hp-sky-toggle]");function label(){pb.forEach(function(b){b.textContent=b.getAttribute(paused?"data-play":"data-pause");b.setAttribute("aria-pressed",paused?"true":"false")})}function toggle(){paused=!paused;try{localStorage.setItem("home-sky",paused?"paused":"running")}catch(e){}label();if(!paused&&!still&&!raf)raf=requestAnimationFrame(step)}pb.forEach(function(b){b.addEventListener("click",toggle)});label();theme();size();draw(0);if(!still&&!paused)raf=requestAnimationFrame(step);
 var ro=new ResizeObserver(function(){size();if(still)draw(0)});ro.observe(c);
-var io=new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!still&&!raf)raf=requestAnimationFrame(step)});io.observe(c);
+var io=new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&!still&&!paused&&!raf)raf=requestAnimationFrame(step)});io.observe(c);
 var mo=new MutationObserver(function(){theme();if(still)draw(0)});mo.observe(document.documentElement,{attributes:true,attributeFilter:["saved-theme"]});
 root.addEventListener("pointermove",move);root.addEventListener("pointerleave",out);root.addEventListener("click",click);
-if(window.addCleanup)window.addCleanup(function(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",out);root.removeEventListener("click",click)})}
+if(window.addCleanup)window.addCleanup(function(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",out);root.removeEventListener("click",click);pb.forEach(function(b){b.removeEventListener("click",toggle)})})}
 document.addEventListener("nav",start)})();`
 
 // Language and theme buttons, bound on every Quartz navigation (SPA morphs do
@@ -239,7 +241,14 @@ const HomePage = async (userOpts?: HomePageOptions) => {
                       ))}
                     </p>
                   ) : null}
-                  {sky && c.skyHint ? <p class="hp-hint">{c.skyHint}</p> : null}
+                  {sky ? (
+                    <p class="hp-hint">
+                      {c.skyHint ? <span>{c.skyHint} </span> : null}
+                      <button type="button" class="hp-sky-btn" data-hp-sky-toggle data-pause={c.skyPause ?? "Pause"} data-play={c.skyPlay ?? "Play"} aria-pressed="false">
+                        {c.skyPause ?? "Pause"}
+                      </button>
+                    </p>
+                  ) : null}
                 </section>
                 <main class="hp-grid">
                   <div>

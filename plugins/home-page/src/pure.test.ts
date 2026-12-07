@@ -58,8 +58,12 @@ describe("buildConstellation", () => {
     { slug: "c", frontmatter: { title: "C", tags: ["x", "y"] } },
     { slug: "tags/x", frontmatter: {} },
     { slug: "d", frontmatter: { title: "D", unlisted: true } },
+    { slug: "404", frontmatter: { title: "Not Found" } },
+    { slug: "InBox/idea", frontmatter: { title: "Idea" } },
+    { slug: "notes/index", frontmatter: { title: "Folder" } },
+    { slug: "e", frontmatter: { title: "E", publish: false } },
   ]
-  it("sorts nodes, drops tag pages and unlisted notes", () => {
+  it("sorts nodes, drops system, folder, inbox, tag, unlisted and unpublished pages", () => {
     const g = buildConstellation(notes, { maxNodes: 10, maxEdges: 10 })
     assert.deepEqual(g.nodes.map((n) => n[0]), ["a", "b", "c"])
   })
