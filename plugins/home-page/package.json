@@ -1,0 +1,28 @@
+{
+  "name": "home-page",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/index.tsx --bundle --platform=node --format=esm --target=es2022 --jsx=automatic --jsx-import-source=preact --external:preact --external:preact/* --outfile=dist/index.js",
+    "test": "tsx --test src/pure.test.ts"
+  },
+  "quartz": {
+    "name": "home-page",
+    "displayName": "Home Page",
+    "description": "A one-column, academic-style home page: who you are, selected work and recent writing. Self-contained: it fetches its own Obsidian download totals at build time and depends on no other plugin.",
+    "version": "0.1.0",
+    "quartzVersion": ">=5.2.0",
+    "category": [
+      "pageType"
+    ],
+    "defaultEnabled": true,
+    "defaultOptions": {}
+  }
+}
