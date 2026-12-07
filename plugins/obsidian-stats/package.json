@@ -1,0 +1,29 @@
+{
+  "name": "obsidian-stats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=es2022 --outfile=dist/index.js",
+    "test": "tsx --test src/stats.test.ts"
+  },
+  "quartz": {
+    "name": "obsidian-stats",
+    "displayName": "Obsidian Stats",
+    "description": "Fetches an author's Obsidian community plugin count and downloads once per build from the official obsidian-releases data, pinned to one commit, and fills {{obsidian.*}} placeholders in notes.",
+    "version": "0.1.0",
+    "quartzVersion": ">=5.2.0",
+    "category": [
+      "transformer"
+    ],
+    "defaultEnabled": true,
+    "defaultOrder": 8,
+    "defaultOptions": {}
+  }
+}

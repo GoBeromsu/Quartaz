@@ -59,6 +59,11 @@ plugins:
   - source: ./plugins/permalink-slug
     enabled: true
     order: 7
+  - source: ./plugins/obsidian-stats
+    enabled: true
+    order: 8
+    options:
+      owner: GoBeromsu
   - source: "@quartz-community/note-properties"
     enabled: true
     options:
@@ -121,7 +126,6 @@ plugins:
   - source: ./plugins/home-page
     enabled: true
     options:
-      obsidianOwner: GoBeromsu
       photo:
         src: "/static/home/beomsu-thumbs-up.jpg"
         alt: "고범수"

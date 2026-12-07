@@ -3,8 +3,8 @@
 A one-column, academic-style home page for Quartz: who you are, a few selected
 items, and recent writing, readable at a glance without a split layout.
 
-It is self-contained. It owns its matcher, layout key, styles and build-time
-data, and imports no other plugin. If another page type (for example
+It is self-contained. It owns its matcher, layout key and styles, and imports
+no other plugin. If another page type (for example
 graph-landing) also matches the same slug, this one wins by `priority: 30`;
 remove `home-page` from the config and the other page type takes the slug
 back with no code change.
@@ -20,11 +20,11 @@ it off; `sky.maxNodes` / `sky.maxEdges` cap the size.
 
 ## Live numbers
 
-Set `obsidianOwner` and the plugin fetches the Obsidian community plugin list
-and download stats once per build (Quartz awaits the async factory). Use
-`{obsidianPlugins}` and `{obsidianDownloads}` anywhere in the copy. Wrap a
-phrase in `[[...]]` and it disappears when the number could not be fetched,
-instead of showing a stale or empty value.
+The home page fetches nothing. If a transformer puts an `obsidianStats`
+object (`{ count, downloads }`) on the page's data, `{obsidianPlugins}` and
+`{obsidianDownloads}` in the copy are filled from it; the `obsidian-stats`
+plugin in this repository does that, but nothing here imports it. Wrap a
+phrase in `[[...]]` and it disappears when the value is absent.
 
 ## Recent writing
 

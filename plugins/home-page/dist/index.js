@@ -1,10 +1,4 @@
 // src/pure.ts
-function ownerDownloads(plugins, stats, owner) {
-  const prefix = `${owner.toLowerCase()}/`;
-  const mine = plugins.filter((p) => String(p.repo ?? "").toLowerCase().startsWith(prefix));
-  const downloads = mine.reduce((sum, p) => sum + (stats[p.id]?.downloads ?? 0), 0);
-  return { count: mine.length, downloads };
-}
 function fill(text, values) {
   const format = (v) => typeof v === "number" ? v.toLocaleString("en-US") : v;
   const groups = text.replace(/\[\[(.*?)\]\]/g, (_whole, inner) => {
@@ -107,12 +101,6 @@ function photoStyle(p) {
   const pos = (f, scale) => scale <= 1 ? 50 : Math.min(100, Math.max(0, (f * scale - 0.5) / (scale - 1) * 100));
   return `background-image:url("${p.src}");background-size:${zoom * 100}% auto;background-position:${pos(fx, zoom).toFixed(1)}% ${pos(fy, zoom * aspect).toFixed(1)}%`;
 }
-var RAW = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master";
-async function fetchJson(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(15e3) });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.json();
-}
 var css = `
 .hp{--hp-w:72rem;--hp-text:46rem;--hp-sky:min(78vh,640px);position:relative;min-height:100vh;background:var(--light);color:var(--darkgray);font-family:var(--bodyFont);line-height:1.6;overflow-x:clip}
 .hp a{color:inherit;text-decoration:none}
@@ -174,30 +162,17 @@ root.addEventListener("pointermove",move);root.addEventListener("pointerleave",o
 if(window.addCleanup)window.addCleanup(function(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();mo.disconnect();root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",out);root.removeEventListener("click",click);pb.forEach(function(b){b.removeEventListener("click",toggle)})})}
 document.addEventListener("nav",start)})();`;
 var controlsScript = `document.addEventListener("nav",function(){var r=document.querySelector("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");function set(l,focus){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;if(focus){var t=r.querySelector('[data-hp-lang="'+l+'"] [data-hp-toggle]');if(t)t.focus()}}var cur=null;try{cur=localStorage.getItem("home-lang")}catch(e){}if(cur&&a.indexOf(cur)>=0)set(cur,false);function onClick(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n,true);return}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:d}}))}}r.addEventListener("click",onClick);if(window.addCleanup)window.addCleanup(function(){r.removeEventListener("click",onClick)});var map=r.getAttribute("data-hp-hash-map");var href=r.getAttribute("data-hp-hash-href");var h=location.hash.slice(1);if(href&&h){try{h=decodeURIComponent(h)}catch(e){}if(!document.getElementById(h)){var m={};try{m=JSON.parse(map||"{}")}catch(e){}location.replace(href+"#"+encodeURIComponent(m[h]||h))}}});`;
-var HomePage = async (userOpts) => {
+var HomePage = (userOpts) => {
   const opts = userOpts;
   const slugs = opts?.slugs ?? ["index"];
   const langs = Object.keys(opts?.copy ?? {});
-  const values = {};
-  if (opts?.obsidianOwner) {
-    try {
-      const [plugins, stats] = await Promise.all([
-        fetchJson(`${RAW}/community-plugins.json`),
-        fetchJson(`${RAW}/community-plugin-stats.json`)
-      ]);
-      const list = plugins;
-      const table = stats;
-      const { count, downloads } = ownerDownloads(list, table, opts.obsidianOwner);
-      values.obsidianPlugins = count;
-      const owner = `${opts.obsidianOwner.toLowerCase()}/`;
-      const complete = list.filter((p) => String(p.repo ?? "").toLowerCase().startsWith(owner)).every((p) => typeof table[p.id]?.downloads === "number");
-      if (complete) values.obsidianDownloads = downloads;
-    } catch (error) {
-      console.warn(`home-page: Obsidian stats unavailable (${error.message})`);
-    }
-  }
   const Body = () => {
-    const Component = ({ allFiles }) => {
+    const Component = ({ allFiles, fileData }) => {
+      const stats = fileData?.obsidianStats;
+      const values = {
+        obsidianPlugins: stats?.count,
+        obsidianDownloads: stats?.downloads
+      };
       const posts = recentPosts(allFiles, {
         limit: opts.posts?.limit ?? 5,
         excludeTags: opts.posts?.excludeTags,

@@ -1,22 +1,5 @@
 // DOM-free helpers for the home page. Kept pure so they are directly testable.
 
-export interface PluginListing {
-  id: string
-  repo?: string
-}
-
-/** Sum downloads of the community plugins whose repo belongs to `owner`. */
-export function ownerDownloads(
-  plugins: ReadonlyArray<PluginListing>,
-  stats: Record<string, { downloads?: number } | undefined>,
-  owner: string,
-): { count: number; downloads: number } {
-  const prefix = `${owner.toLowerCase()}/`
-  const mine = plugins.filter((p) => String(p.repo ?? "").toLowerCase().startsWith(prefix))
-  const downloads = mine.reduce((sum, p) => sum + (stats[p.id]?.downloads ?? 0), 0)
-  return { count: mine.length, downloads }
-}
-
 /** Replace `{key}`; a missing value removes the whole `[[...]]` group that holds it. */
 export function fill(text: string, values: Record<string, string | number | undefined>): string {
   const format = (v: string | number) => (typeof v === "number" ? v.toLocaleString("en-US") : v)

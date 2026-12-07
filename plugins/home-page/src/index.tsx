@@ -3,13 +3,7 @@
 // styles, sky renderer and build-time data, and imports no other plugin.
 // Another page type (e.g. a graph landing) may still match the same slug;
 // this one wins by priority.
-import {
-  buildConstellation,
-  fill,
-  ownerDownloads,
-  recentPosts,
-  type PluginListing,
-} from "./pure"
+import { buildConstellation, fill, recentPosts } from "./pure"
 
 type Link = { label: string; href: string }
 type Item = { title: string; href?: string; desc?: string; meta?: string }
@@ -35,8 +29,6 @@ export interface HomePageOptions {
   slugs?: string[]
   /** Layout key in `layout.byPageType`. Default `home`. */
   layout?: string
-  /** GitHub owner whose Obsidian community plugins are counted at build time. */
-  obsidianOwner?: string
   /** `focus` is the point to centre (0–1 of width/height), `zoom` the scale, `aspect` height/width. */
   photo?: { src: string; alt?: string; focus?: [number, number]; zoom?: number; aspect?: number }
   /** Copy per language; the first key is the default. */
@@ -61,14 +53,6 @@ function photoStyle(p: NonNullable<HomePageOptions["photo"]>): string {
   const pos = (f: number, scale: number) =>
     scale <= 1 ? 50 : Math.min(100, Math.max(0, ((f * scale - 0.5) / (scale - 1)) * 100))
   return `background-image:url("${p.src}");background-size:${zoom * 100}% auto;background-position:${pos(fx, zoom).toFixed(1)}% ${pos(fy, zoom * aspect).toFixed(1)}%`
-}
-
-const RAW = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master"
-
-async function fetchJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
-  if (!res.ok) throw new Error(`${res.status} ${url}`)
-  return res.json()
 }
 
 const css = `
@@ -140,37 +124,20 @@ document.addEventListener("nav",start)})();`
 // not re-run inline scripts).
 const controlsScript = `document.addEventListener("nav",function(){var r=document.querySelector("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");function set(l,focus){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;if(focus){var t=r.querySelector('[data-hp-lang="'+l+'"] [data-hp-toggle]');if(t)t.focus()}}var cur=null;try{cur=localStorage.getItem("home-lang")}catch(e){}if(cur&&a.indexOf(cur)>=0)set(cur,false);function onClick(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n,true);return}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:d}}))}}r.addEventListener("click",onClick);if(window.addCleanup)window.addCleanup(function(){r.removeEventListener("click",onClick)});var map=r.getAttribute("data-hp-hash-map");var href=r.getAttribute("data-hp-hash-href");var h=location.hash.slice(1);if(href&&h){try{h=decodeURIComponent(h)}catch(e){}if(!document.getElementById(h)){var m={};try{m=JSON.parse(map||"{}")}catch(e){}location.replace(href+"#"+encodeURIComponent(m[h]||h))}}});`
 
-const HomePage = async (userOpts?: HomePageOptions) => {
+const HomePage = (userOpts?: HomePageOptions) => {
   const opts = userOpts as HomePageOptions
   const slugs = opts?.slugs ?? ["index"]
   const langs = Object.keys(opts?.copy ?? {})
 
-  // Build-time numbers. Any failure leaves them undefined and the
-  // `[[...]]` groups that use them disappear instead of showing stale data.
-  const values: Record<string, number | undefined> = {}
-  if (opts?.obsidianOwner) {
-    try {
-      const [plugins, stats] = await Promise.all([
-        fetchJson(`${RAW}/community-plugins.json`),
-        fetchJson(`${RAW}/community-plugin-stats.json`),
-      ])
-      const list = plugins as PluginListing[]
-      const table = stats as Record<string, { downloads?: number }>
-      const { count, downloads } = ownerDownloads(list, table, opts.obsidianOwner)
-      values.obsidianPlugins = count
-      const owner = `${opts.obsidianOwner.toLowerCase()}/`
-      const complete = list
-        .filter((p) => String(p.repo ?? "").toLowerCase().startsWith(owner))
-        .every((p) => typeof table[p.id]?.downloads === "number")
-      // A partial total would under-report; show none rather than a wrong one.
-      if (complete) values.obsidianDownloads = downloads
-    } catch (error) {
-      console.warn(`home-page: Obsidian stats unavailable (${(error as Error).message})`)
-    }
-  }
-
   const Body = () => {
-    const Component = ({ allFiles }: { allFiles: unknown[] }) => {
+    const Component = ({ allFiles, fileData }: { allFiles: unknown[]; fileData: Record<string, unknown> }) => {
+      // Numbers come from page data when a stats transformer (such as
+      // obsidian-stats) provided them; otherwise `[[...]]` groups vanish.
+      const stats = fileData?.obsidianStats as { count?: number; downloads?: number } | undefined
+      const values: Record<string, number | undefined> = {
+        obsidianPlugins: stats?.count,
+        obsidianDownloads: stats?.downloads,
+      }
       const posts = recentPosts(allFiles as never[], {
         limit: opts.posts?.limit ?? 5,
         excludeTags: opts.posts?.excludeTags,

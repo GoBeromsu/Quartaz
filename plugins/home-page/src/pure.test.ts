@@ -1,22 +1,6 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
-import { fill, ownerDownloads, recentPosts } from "./pure"
-
-describe("ownerDownloads", () => {
-  it("counts only the owner's repos, case-insensitively", () => {
-    const plugins = [
-      { id: "a", repo: "GoBeromsu/a" },
-      { id: "b", repo: "goberomsu/b" },
-      { id: "c", repo: "someone/c" },
-      { id: "d" },
-    ]
-    const stats = { a: { downloads: 10 }, b: { downloads: 5 }, c: { downloads: 99 } }
-    assert.deepEqual(ownerDownloads(plugins, stats, "GoBeromsu"), { count: 2, downloads: 15 })
-  })
-  it("treats missing stats as zero", () => {
-    assert.deepEqual(ownerDownloads([{ id: "x", repo: "me/x" }], {}, "me"), { count: 1, downloads: 0 })
-  })
-})
+import { fill, recentPosts } from "./pure"
 
 describe("fill", () => {
   it("formats numbers and keeps unknown keys", () => {
