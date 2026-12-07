@@ -425,6 +425,31 @@ hero:
       lede: "…"
 ```
 
+Two optional blocks sit between the lede and the actions, for a home page
+that has to say who you are without scrolling:
+
+```yaml
+hero:
+  facts: # short proof points, value above label
+    - { value: "7 · 19,153", label: "Obsidian community plugins · downloads" }
+  featured: # a hand-picked reading list
+    label: "Selected writing"
+    items:
+      - { title: "How I fixed OOM in a 13,000-note vault", href: "/open-connections-oom-13k-notes", meta: "Troubleshooting" }
+```
+
+Both render on the server only, so they need no `data-*` attribute or client
+parser. Omit them, or pass an empty list, and nothing is rendered. Like the
+other fields they can be overridden per language in `translations`.
+
+When `hero` is set and `profile` is not, the page is a one-screen home: on
+screens wider than 700px the copy becomes a vertically centred left column and
+the constellation fades in from the right; on phones the graph keeps a short
+band at the top (hidden on screens shorter than 740px) and the zoom buttons are
+hidden. If an old home used `profile` anchors such as `/#work`, add
+`hashRedirect: { href: "/about", map: { now: "about-me" } }` so those links
+land on the page that now holds the sections.
+
 Korean copy keeps words whole (`word-break: keep-all`), so lines break only at
 spaces or at a `"\n"` you place in `title`; the lede uses `text-wrap: pretty`
 to avoid a lone word on the last line.

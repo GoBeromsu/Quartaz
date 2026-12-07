@@ -136,15 +136,21 @@ plugins:
         labelDistance: 800
         linkResolution: 3
         shareLinkResources: true
+      hashRedirect:
+        href: "/about"
+        map:
+          now: "about-me"
+          teaching: "teaching-and-community"
+          path: "bio"
       hero:
         eyebrow: "Beomsu Koh · 고범수"
         title: "AI 에이전트와 지식 도구를\n만들고 가르칩니다."
         titleEmphasis: "지식 도구"
-        lede: "사람이 원하는 일에 주의를 쓰도록 돕는 도구를 만들고, 부딪히고 고친 과정을 글로 남깁니다. 기술은 의도를 증폭한다고 믿습니다."
+        lede: "사람이 원하는 일에 집중하도록 돕는 도구를 만들고, 부딪히고 고친 과정을 글로 남깁니다. 기술은 의도를 증폭한다고 믿습니다."
         facts:
           - value: "7개 · 19,153"
-            label: "Obsidian 공식 플러그인 · 누적 다운로드"
-          - value: "EMSE 심사 중"
+            label: "Obsidian 커뮤니티 플러그인 · 다운로드 (2026.11)"
+          - value: "EMSE 수정 제출"
             label: "Sheffield 석사 연구 · 1저자"
           - value: "전남대 · Upstage"
             label: "강의 · 멘토링"
@@ -172,13 +178,13 @@ plugins:
         translations:
           en:
             eyebrow: "Beomsu Koh"
-            title: "I build and teach\nAI agents and knowledge tools."
+            title: "I build knowledge tools\nand teach people to use AI agents."
             titleEmphasis: "knowledge tools"
-            lede: "I make tools that help people spend attention on what they actually want to do, and I write up what broke and how I fixed it. I believe technology amplifies intent."
+            lede: "I make tools that help people focus on what they actually want to do, and I write up what broke and how I fixed it. I believe technology amplifies intent."
             facts:
               - value: "7 · 19,153"
-                label: "Official Obsidian plugins · downloads"
-              - value: "EMSE, under review"
+                label: "Obsidian community plugins · downloads (Nov 2026)"
+              - value: "Revised for EMSE"
                 label: "Sheffield MSc research · first author"
               - value: "CNU · Upstage"
                 label: "Teaching · mentoring"

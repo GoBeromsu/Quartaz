@@ -197,6 +197,16 @@ interface GraphLandingPageOptions {
      * bare constellation. `title` may contain "\n" for a manual line break and
      * `titleEmphasis` wraps that substring of the title in `<em>`.
      */
+    /**
+     * Old in-page anchors that moved to another page, e.g. after dropping
+     * `profile`: `{ href: "/about", map: { now: "about-me" } }` sends `/#now`
+     * to `/about#about-me` and any other unknown `/#id` to `/about#id`.
+     * Only hashes with no matching element on the landing page are redirected.
+     */
+    hashRedirect?: {
+        href: string;
+        map?: Record<string, string>;
+    };
     hero?: GraphLandingHeroCopy & {
         /**
          * Alternative copy keyed by primary language subtag (`en`, `ja`, ...).

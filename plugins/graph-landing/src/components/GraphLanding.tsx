@@ -568,6 +568,13 @@ export default ((pageOptions?: GraphLandingPageOptions) => {
                   ) : null}
                 </div>
               ))}
+              {options.hashRedirect ? (
+                <script
+                  dangerouslySetInnerHTML={{
+                    __html: `(function(){var h=location.hash.slice(1);if(!h)return;try{h=decodeURIComponent(h)}catch(e){}if(document.getElementById(h))return;var m=${JSON.stringify(options.hashRedirect.map ?? {})};location.replace(${JSON.stringify(options.hashRedirect.href)}+"#"+encodeURIComponent(m[h]||h));})();`,
+                  }}
+                />
+              ) : null}
               {heroBlocks.length > 1 ? (
                 <script
                   data-hero-fallback={options.hero?.fallbackLanguage}

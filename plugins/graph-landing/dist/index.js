@@ -2728,10 +2728,18 @@ a.graph-landing__card:hover {
   padding-top: 0.9rem;
 }
 
+.graph-landing__proof {
+  align-items: start;
+}
+
 .graph-landing__proof-item {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: 0.2rem;
+}
+
+.graph-landing__proof-item dd {
+  order: -1;
 }
 
 .graph-landing__proof-item dt {
@@ -2745,7 +2753,7 @@ a.graph-landing__card:hover {
 
 .graph-landing__proof-item dd {
   color: var(--graph-text);
-  white-space: nowrap;
+  word-break: keep-all;
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -2836,7 +2844,8 @@ a.graph-landing__card:hover {
 }
 @media (max-width: 700px) {
   .graph-landing[data-hero]:not([data-profile]) .graph-landing__canvas {
-    bottom: 76%;
+    bottom: auto;
+    height: 18vh;
   }
   /* Pinch zoom covers it on phones; the buttons would sit on the copy. */
   .graph-landing[data-hero]:not([data-profile]) .graph-landing__zoom {
@@ -2867,6 +2876,33 @@ a.graph-landing__card:hover {
 /* No tracks configured: no turntable. */
 .graph-landing[data-graph-music-tracks="[]"] .graph-landing__music-dock {
   display: none;
+}
+
+@media (max-width: 700px) and (max-height: 740px) {
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__canvas,
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__loading {
+    display: none;
+  }
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__copy {
+    bottom: auto;
+    top: 64px;
+  }
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__copy::before {
+    display: none;
+  }
+  /* The graph is hidden here, so its controls would only cover the actions. */
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__rail-toggle,
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__hint {
+    display: none;
+  }
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__headline {
+    font-size: 1.65rem;
+    margin-bottom: 0.6rem;
+  }
+  .graph-landing[data-hero]:not([data-profile]) .graph-landing__lede {
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+  }
 }`;
 
 // src/locale.ts
@@ -3277,6 +3313,14 @@ var GraphLanding_default = ((pageOptions) => {
                     }
                   )) }) : null
                 ] })),
+                options.hashRedirect ? /* @__PURE__ */ u2(
+                  "script",
+                  {
+                    dangerouslySetInnerHTML: {
+                      __html: `(function(){var h=location.hash.slice(1);if(!h)return;try{h=decodeURIComponent(h)}catch(e){}if(document.getElementById(h))return;var m=${JSON.stringify(options.hashRedirect.map ?? {})};location.replace(${JSON.stringify(options.hashRedirect.href)}+"#"+encodeURIComponent(m[h]||h));})();`
+                    }
+                  }
+                ) : null,
                 heroBlocks.length > 1 ? /* @__PURE__ */ u2(
                   "script",
                   {
