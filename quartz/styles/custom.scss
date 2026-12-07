@@ -6,7 +6,9 @@
 body:has(.hp) footer {
   box-sizing: border-box;
   margin: 0 auto;
+  justify-self: center;
   max-width: 44rem;
+  min-width: 0;
   padding: 0 1.25rem 2.5rem;
-  width: 100%;
+  width: min(100%, 44rem);
 }
