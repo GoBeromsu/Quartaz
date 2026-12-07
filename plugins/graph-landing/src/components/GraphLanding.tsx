@@ -523,6 +523,33 @@ export default ((pageOptions?: GraphLandingPageOptions) => {
                     </h1>
                   ) : null}
                   {copy.lede ? <p class="graph-landing__lede">{copy.lede}</p> : null}
+                  {copy.facts && copy.facts.length > 0 ? (
+                    <dl class="graph-landing__proof">
+                      {copy.facts.map((fact) => (
+                        <div class="graph-landing__proof-item">
+                          <dt>{fact.label}</dt>
+                          <dd>{fact.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                  {copy.featured && copy.featured.items.length > 0 ? (
+                    <nav class="graph-landing__featured" aria-label={copy.featured.label}>
+                      {copy.featured.label ? (
+                        <p class="graph-landing__featured-label">{copy.featured.label}</p>
+                      ) : null}
+                      <ul>
+                        {copy.featured.items.map((item) => (
+                          <li>
+                            <a href={item.href}>
+                              <span>{item.title}</span>
+                              {item.meta ? <small>{item.meta}</small> : null}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ) : null}
                   {copy.actions && copy.actions.length > 0 ? (
                     <div class="graph-landing__actions">
                       {copy.actions.map((action) => (

@@ -307,6 +307,20 @@ interface GraphLandingHeroCopy {
     title?: string;
     titleEmphasis?: string;
     lede?: string;
+    /** Short proof points under the lede, e.g. `{ value: "7", label: "Obsidian plugins" }`. */
+    facts?: Array<{
+        value: string;
+        label: string;
+    }>;
+    /** A small hand-picked reading list under the facts. */
+    featured?: {
+        label?: string;
+        items: Array<{
+            title: string;
+            href: string;
+            meta?: string;
+        }>;
+    };
     actions?: Array<{
         label: string;
         href: string;
