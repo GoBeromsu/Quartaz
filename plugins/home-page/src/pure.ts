@@ -88,3 +88,71 @@ export function recentPosts(
       }
     })
 }
+
+export interface ConstellationNote {
+  slug?: string
+  links?: unknown[]
+  frontmatter?: Record<string, unknown>
+}
+
+export interface Constellation {
+  /** [slug, title] per node. */
+  nodes: Array<[string, string]>
+  /** Flat pairs of node indices: a0, b0, a1, b1, ... */
+  edges: number[]
+}
+
+/**
+ * Nodes and edges for the hero sky: real wiki links first, then notes that
+ * share a tag, chained in slug order so a tag adds a path rather than a
+ * clique. Deterministic for the same input.
+ */
+export function buildConstellation(
+  notes: ReadonlyArray<ConstellationNote>,
+  opts: { maxNodes: number; maxEdges: number; skipSlugs?: string[] },
+): Constellation {
+  const skip = new Set(opts.skipSlugs ?? [])
+  const usable = notes
+    .filter((n) => typeof n.slug === "string" && !skip.has(n.slug) && !n.slug.startsWith("tags/"))
+    .filter((n) => n.frontmatter?.unlisted !== true && n.frontmatter?.draft !== true)
+    .slice()
+    .sort((a, b) => String(a.slug).localeCompare(String(b.slug)))
+    .slice(0, Math.max(0, opts.maxNodes))
+  const index = new Map<string, number>()
+  const nodes: Array<[string, string]> = usable.map((n, i) => {
+    index.set(String(n.slug), i)
+    const title = n.frontmatter?.title
+    return [String(n.slug), typeof title === "string" && title.trim() ? title : String(n.slug)]
+  })
+  const seen = new Set<string>()
+  const edges: number[] = []
+  const add = (a: number, b: number) => {
+    if (a === b || edges.length / 2 >= opts.maxEdges) return
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`
+    if (seen.has(key)) return
+    seen.add(key)
+    edges.push(a, b)
+  }
+  usable.forEach((n, i) => {
+    for (const raw of n.links ?? []) {
+      const target = String(raw).replace(/^\/+|\/+$/g, "").split("#")[0] ?? ""
+      const j = index.get(target)
+      if (j !== undefined) add(i, j)
+    }
+  })
+  const byTag = new Map<string, number[]>()
+  usable.forEach((n, i) => {
+    const tags = Array.isArray(n.frontmatter?.tags) ? (n.frontmatter!.tags as unknown[]) : []
+    for (const t of tags) {
+      const key = String(t).toLowerCase()
+      const list = byTag.get(key) ?? []
+      list.push(i)
+      byTag.set(key, list)
+    }
+  })
+  for (const key of [...byTag.keys()].sort()) {
+    const list = byTag.get(key)!
+    for (let k = 1; k < list.length; k++) add(list[k - 1]!, list[k]!)
+  }
+  return { nodes, edges }
+}

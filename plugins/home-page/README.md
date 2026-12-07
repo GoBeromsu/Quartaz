@@ -9,6 +9,15 @@ graph-landing) also matches the same slug, this one wins by `priority: 30`;
 remove `home-page` from the config and the other page type takes the slug
 back with no code change.
 
+## Sky
+
+The introduction sits on a slowly drifting sky built from the site's own
+notes (`allFiles`, so no other plugin and no extra request): each star is a
+note, lines join linked notes (and notes sharing a tag) when they drift near
+each other, hovering shows a title and a click opens it. It pauses off-screen
+and paints one still frame under `prefers-reduced-motion`. `sky: false` turns
+it off; `sky.maxNodes` / `sky.maxEdges` cap the size.
+
 ## Live numbers
 
 Set `obsidianOwner` and the plugin fetches the Obsidian community plugin list

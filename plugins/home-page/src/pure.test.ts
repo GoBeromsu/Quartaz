@@ -48,3 +48,28 @@ describe("recentPosts", () => {
     assert.equal(JSON.stringify(notes), before)
   })
 })
+
+import { buildConstellation } from "./pure"
+
+describe("buildConstellation", () => {
+  const notes = [
+    { slug: "b", links: ["a"], frontmatter: { title: "B", tags: ["x"] } },
+    { slug: "a", frontmatter: { title: "A", tags: ["x"] } },
+    { slug: "c", frontmatter: { title: "C", tags: ["x", "y"] } },
+    { slug: "tags/x", frontmatter: {} },
+    { slug: "d", frontmatter: { title: "D", unlisted: true } },
+  ]
+  it("sorts nodes, drops tag pages and unlisted notes", () => {
+    const g = buildConstellation(notes, { maxNodes: 10, maxEdges: 10 })
+    assert.deepEqual(g.nodes.map((n) => n[0]), ["a", "b", "c"])
+  })
+  it("adds links first, chains tags, never duplicates", () => {
+    const g = buildConstellation(notes, { maxNodes: 10, maxEdges: 10 })
+    assert.deepEqual(g.edges, [1, 0, 1, 2])
+  })
+  it("caps nodes and edges", () => {
+    const g = buildConstellation(notes, { maxNodes: 2, maxEdges: 1 })
+    assert.equal(g.nodes.length, 2)
+    assert.equal(g.edges.length, 2)
+  })
+})
