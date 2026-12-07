@@ -17,6 +17,7 @@ export interface HomeCopy {
   allPosts?: Link
   nav?: Link[]
   toggleLabel?: string
+  themeLabel?: string
 }
 
 export interface HomePageOptions {
@@ -31,6 +32,8 @@ export interface HomePageOptions {
   /** Copy per language; the first key is the default. */
   copy: Record<string, HomeCopy>
   posts?: { limit?: number; excludeTags?: string[]; skipSlugs?: string[] }
+  /** Show a dark-mode button using Quartz's `saved-theme` / `localStorage.theme` convention. */
+  themeToggle?: boolean
   /** Time zone for post dates. Default `UTC`. */
   timeZone?: string
   /** Old `/#id` anchors now living elsewhere: `{ href: "/about", map: { now: "about-me" } }`. */
@@ -68,7 +71,7 @@ const css = `
 .hp-top button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .hp-main{max-width:var(--hp-w);margin:0 auto;padding:3.2rem 1.25rem 4rem}
 .hp-intro{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.3rem}
-.hp-photo{width:92px;height:92px;border-radius:50%;flex:none;background-color:var(--lightgray);background-repeat:no-repeat;display:block}\nbody:has(.hp) footer{max-width:44rem!important;margin:0 auto!important;padding:0 1.25rem 2.5rem!important;box-sizing:border-box;width:100%}
+.hp-photo{width:92px;height:92px;border-radius:50%;flex:none;background-color:var(--lightgray);background-repeat:no-repeat;display:block}
 .hp h1{font-size:1.9rem;line-height:1.2;letter-spacing:-.02em;color:var(--dark);margin:0;font-weight:650}
 .hp-role{margin:.25rem 0 0;color:var(--gray);font-size:1rem}
 .hp-bio p{margin:0 0 .8rem;font-size:1.06rem;color:var(--darkgray);word-break:keep-all;text-wrap:pretty}
@@ -87,6 +90,10 @@ a.hp-t:hover{color:var(--secondary)}
 .hp-all{display:inline-block;margin-top:.6rem;font-size:.92rem;color:var(--secondary);font-weight:550}
 @media (max-width:600px){.hp-main{padding-top:2rem}.hp-intro{gap:.9rem}.hp-photo{width:72px;height:72px}.hp h1{font-size:1.55rem}.hp-bio p{font-size:1rem}.hp-links{margin-bottom:1.8rem}}
 `
+
+
+// Bound on every Quartz navigation (SPA morphs do not re-run inline scripts).
+const afterDOMLoaded = `document.addEventListener("nav",function(){var r=document.querySelector("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");function set(l,focus){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;if(focus){var t=r.querySelector('[data-hp-lang="'+l+'"] [data-hp-toggle]');if(t)t.focus()}}var cur=null;try{cur=localStorage.getItem("home-lang")}catch(e){}if(cur&&a.indexOf(cur)>=0)set(cur,false);function onClick(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n,true);return}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:d}}))}}r.addEventListener("click",onClick);if(window.addCleanup)window.addCleanup(function(){r.removeEventListener("click",onClick)});var map=r.getAttribute("data-hp-hash-map");var href=r.getAttribute("data-hp-hash-href");var h=location.hash.slice(1);if(href&&h){try{h=decodeURIComponent(h)}catch(e){}if(!document.getElementById(h)){var m={};try{m=JSON.parse(map||"{}")}catch(e){}location.replace(href+"#"+encodeURIComponent(m[h]||h))}}});`
 
 const HomePage = async (userOpts?: HomePageOptions) => {
   const opts = userOpts as HomePageOptions
@@ -108,7 +115,12 @@ const HomePage = async (userOpts?: HomePageOptions) => {
         opts.obsidianOwner,
       )
       values.obsidianPlugins = count
-      values.obsidianDownloads = downloads
+      const mine = (plugins as PluginListing[]).filter((p) =>
+        String(p.repo ?? "").toLowerCase().startsWith(`${opts.obsidianOwner!.toLowerCase()}/`),
+      )
+      const complete = mine.every((p) => typeof (stats as Record<string, { downloads?: number }>)[p.id]?.downloads === "number")
+      // A partial total would under-report; show none rather than a wrong one.
+      if (complete) values.obsidianDownloads = downloads
     } catch (error) {
       console.warn(`home-page: Obsidian stats unavailable (${(error as Error).message})`)
     }
@@ -122,13 +134,9 @@ const HomePage = async (userOpts?: HomePageOptions) => {
         skipSlugs: [...slugs, ...(opts.posts?.skipSlugs ?? [])],
       })
       const t = (s: string) => fill(s, values)
-      const langScript = `(function(){var r=document.currentScript.closest("[data-hp]");var a=${JSON.stringify(langs)};var s=null;try{s=localStorage.getItem("home-lang")}catch(e){}var p=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()});var pick=s&&a.indexOf(s)>=0?s:(p.indexOf(a[0])>=0?a[0]:(a.filter(function(l){return p.indexOf(l)>=0})[0]||a[1]||a[0]));function set(l){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;var n=a[(a.indexOf(l)+1)%a.length];r.querySelectorAll("[data-hp-toggle]").forEach(function(t){t.textContent=n.toUpperCase();t.setAttribute("data-next",n)})}set(pick);r.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n)}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}}})})();`
-      const hashScript = opts.hashRedirect
-        ? `(function(){var h=location.hash.slice(1);if(!h)return;try{h=decodeURIComponent(h)}catch(e){}if(document.getElementById(h))return;var m=${JSON.stringify(opts.hashRedirect.map ?? {})};location.replace(${JSON.stringify(opts.hashRedirect.href)}+"#"+encodeURIComponent(m[h]||h));})();`
-        : ""
+      const langScript = `(function(){var r=document.currentScript.closest("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");var s=null;try{s=localStorage.getItem("home-lang")}catch(e){}var p=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()});var pick=s&&a.indexOf(s)>=0?s:(p.indexOf(a[0])>=0?a[0]:(a.filter(function(l){return p.indexOf(l)>=0})[0]||a[0]));r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==pick});document.documentElement.lang=pick})();`
       return (
-        <div class="hp" data-hp>
-          {hashScript ? <script dangerouslySetInnerHTML={{ __html: hashScript }} /> : null}
+        <div class="hp" data-hp data-hp-langs={JSON.stringify(langs)} data-hp-hash-href={opts.hashRedirect?.href} data-hp-hash-map={opts.hashRedirect ? JSON.stringify(opts.hashRedirect.map ?? {}) : undefined}>
           {langs.map((lang, i) => {
             const c = opts.copy[lang]!
             return (
@@ -139,8 +147,8 @@ const HomePage = async (userOpts?: HomePageOptions) => {
                     {(c.nav ?? []).map((l) => (
                       <a href={l.href}>{l.label}</a>
                     ))}
-                    {langs.length > 1 ? <button type="button" data-hp-toggle aria-label={c.toggleLabel ?? "Language"}>{(langs[(i + 1) % langs.length] ?? "").toUpperCase()}</button> : null}
-                    <button type="button" data-hp-theme aria-label="Theme">◐</button>
+                    {langs.length > 1 ? <button type="button" data-hp-toggle data-next={langs[(i + 1) % langs.length]} aria-label={c.toggleLabel ?? "Language"}>{(langs[(i + 1) % langs.length] ?? "").toUpperCase()}</button> : null}
+                    {opts.themeToggle ? <button type="button" data-hp-theme aria-label={c.themeLabel ?? "Toggle dark mode"}>◐</button> : null}
                   </nav>
                 </header>
                 <main class="hp-main">
@@ -202,6 +210,7 @@ const HomePage = async (userOpts?: HomePageOptions) => {
       )
     }
     Component.css = css
+    Component.afterDOMLoaded = afterDOMLoaded
     return Component
   }
 

@@ -33,14 +33,14 @@ describe("recentPosts", () => {
     { slug: "index", frontmatter: { title: "Home" } },
     { slug: "a", frontmatter: { title: "A", date_created: "2026-01-01" } },
     { slug: "b", frontmatter: { title: "B", date_created: "2026-03-01" } },
-    { slug: "c", frontmatter: { title: "C", featured: 1, date_created: "2024-01-01" } },
+    { slug: "c", frontmatter: { title: "C", date_created: "2024-01-01" } },
     { slug: "d", frontmatter: { title: "D", tags: ["Baekjoon"], date_created: "2026-05-01" } },
     { slug: "e", frontmatter: { title: "E", unlisted: true, date_created: "2026-06-01" } },
     { slug: "tags/x", frontmatter: { title: "x" } },
   ]
-  it("puts featured first, then newest, skipping excluded notes", () => {
+  it("lists newest first, skipping excluded notes", () => {
     const out = recentPosts(notes, { limit: 5, skipSlugs: ["index"], excludeTags: ["baekjoon"] })
-    assert.deepEqual(out.map((p) => p.href), ["/c", "/b", "/a"])
+    assert.deepEqual(out.map((p) => p.href), ["/b", "/a", "/c"])
   })
   it("respects the limit and does not mutate input", () => {
     const before = JSON.stringify(notes)

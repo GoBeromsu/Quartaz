@@ -133,6 +133,7 @@ plugins:
         skipSlugs: [about, writing, detecting-multiple-semantic-concerns-in-tangled-commits]
         excludeTags: [open-source, baekjoon, programmers, goorm, algorithm, exam-notes, hackathon]
       timeZone: "Asia/Seoul"
+      themeToggle: true
       hashRedirect:
         href: "/about"
         map:
@@ -147,9 +148,10 @@ plugins:
             - { label: "글", href: "/writing" }
             - { label: "소개", href: "/about" }
           toggleLabel: "언어 바꾸기"
+          themeLabel: "밝기 모드 바꾸기"
           bio:
-            - "지식 관리와 AI 에이전트로 일하는 방법을 만들고 가르칩니다."
-            - "제 Obsidian 볼트(노트 1만 3천 개)를 쓰다 막힌 문제를 오픈소스 도구로 만들고, 그 과정을 강의와 글로 나눕니다. 영국 Sheffield에서 소프트웨어 공학 석사 연구를 했습니다."
+            - "지식 관리와 AI 에이전트로 일하는 방법을 만들고 가르칩니다. 커밋 이력에 섞인 여러 변경 의도를 소형 언어 모델로 찾아내는 소프트웨어 공학 연구를 했습니다."
+            - "제 Obsidian 볼트(노트 1만 3천 개)를 쓰다 막힌 문제를 오픈소스 도구로 만들고, 그 과정을 강의와 글로 나눕니다."
           links:
             - { label: "이메일", href: "mailto:gobeumsu@gmail.com" }
             - { label: "GitHub", href: "https://github.com/GoBeromsu" }
@@ -192,9 +194,10 @@ plugins:
             - { label: "Writing", href: "/writing" }
             - { label: "About", href: "/about" }
           toggleLabel: "Switch language"
+          themeLabel: "Toggle dark mode"
           bio:
-            - "I build and teach ways of working with knowledge management and AI agents."
-            - "I turn what gets stuck in my own Obsidian vault (13,000 notes) into open-source tools, and share the process through teaching and writing. I did my MSc research in software engineering at the University of Sheffield."
+            - "I build and teach ways of working with knowledge management and AI agents. My software-engineering research uses small language models to find the separate intents tangled in code commits."
+            - "I turn what gets stuck in my own Obsidian vault (13,000 notes) into open-source tools, and share the process through teaching and writing."
           links:
             - { label: "Email", href: "mailto:gobeumsu@gmail.com" }
             - { label: "GitHub", href: "https://github.com/GoBeromsu" }
@@ -220,7 +223,7 @@ plugins:
               items:
                 - title: "Detecting Multiple Semantic Concerns in Tangled Code Commits"
                   meta: "arXiv"
-                  desc: "Beomsu Koh, Neil Walkinshaw, Donghwan Shin · Sheffield MSc research · revised for EMSE"
+                  desc: "Beomsu Koh, Neil Walkinshaw, Donghwan Shin · Sheffield MSc research · revision submitted to EMSE"
                   href: "https://arxiv.org/abs/2601.21298"
             - title: "Teaching"
               items:

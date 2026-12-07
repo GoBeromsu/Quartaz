@@ -19,10 +19,15 @@ instead of showing a stale or empty value.
 
 ## Recent writing
 
-The newest notes are listed automatically. Notes with `featured: 1` (or
-`true`) in frontmatter come first. `posts.excludeTags` and `posts.skipSlugs`
+The newest notes are listed automatically, newest first. `posts.excludeTags` and `posts.skipSlugs`
 keep project pages or coding-test notes out; `unlisted`, `draft` and
 `publish: false` notes are always skipped.
+
+## Theme
+
+`themeToggle: true` adds a dark-mode button that follows Quartz's convention
+(`saved-theme` on `<html>`, `localStorage.theme`). Restoring the saved theme
+on load is left to the site's dark-mode plugin.
 
 ## Options
 

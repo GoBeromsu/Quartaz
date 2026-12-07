@@ -57,8 +57,7 @@ const toDate = (raw: unknown): Date | undefined => {
 
 /**
  * Recent posts: notes that are not one of `skipSlugs`, not unlisted/draft and
- * carry none of `excludeTags`; `featured` notes first (numbers pin an order),
- * then newest, ties by slug.
+ * carry none of `excludeTags`; newest first, ties by slug.
  */
 export function recentPosts(
   notes: ReadonlyArray<NoteLike>,
@@ -66,10 +65,6 @@ export function recentPosts(
 ): PostItem[] {
   const skip = new Set(opts.skipSlugs ?? [])
   const banned = new Set((opts.excludeTags ?? []).map((t) => t.toLowerCase()))
-  const rank = (n: NoteLike) => {
-    const f = n.frontmatter?.featured
-    return typeof f === "number" ? f : f === true ? 1e6 : Number.POSITIVE_INFINITY
-  }
   const time = (n: NoteLike) => toDate(n.dates?.created ?? n.frontmatter?.date_created)?.getTime() ?? 0
   return notes
     .filter((n) => {
@@ -81,7 +76,7 @@ export function recentPosts(
       return !tags.some((t) => banned.has(t))
     })
     .slice()
-    .sort((a, b) => rank(a) - rank(b) || time(b) - time(a) || String(a.slug).localeCompare(String(b.slug)))
+    .sort((a, b) => time(b) - time(a) || String(a.slug).localeCompare(String(b.slug)))
     .slice(0, Math.max(0, opts.limit))
     .map((n) => {
       const title = n.frontmatter?.title

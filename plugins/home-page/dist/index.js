@@ -31,10 +31,6 @@ var toDate = (raw) => {
 function recentPosts(notes, opts) {
   const skip = new Set(opts.skipSlugs ?? []);
   const banned = new Set((opts.excludeTags ?? []).map((t) => t.toLowerCase()));
-  const rank = (n) => {
-    const f = n.frontmatter?.featured;
-    return typeof f === "number" ? f : f === true ? 1e6 : Number.POSITIVE_INFINITY;
-  };
   const time = (n) => toDate(n.dates?.created ?? n.frontmatter?.date_created)?.getTime() ?? 0;
   return notes.filter((n) => {
     if (typeof n.slug !== "string" || skip.has(n.slug) || n.slug.startsWith("tags/")) return false;
@@ -43,7 +39,7 @@ function recentPosts(notes, opts) {
     if (fm.unlisted === true || fm.draft === true || fm.publish === false) return false;
     const tags = Array.isArray(fm.tags) ? fm.tags.map((t) => String(t).toLowerCase()) : [];
     return !tags.some((t) => banned.has(t));
-  }).slice().sort((a, b) => rank(a) - rank(b) || time(b) - time(a) || String(a.slug).localeCompare(String(b.slug))).slice(0, Math.max(0, opts.limit)).map((n) => {
+  }).slice().sort((a, b) => time(b) - time(a) || String(a.slug).localeCompare(String(b.slug))).slice(0, Math.max(0, opts.limit)).map((n) => {
     const title = n.frontmatter?.title;
     const date = toDate(n.dates?.created ?? n.frontmatter?.date_created);
     return {
@@ -82,7 +78,6 @@ var css = `
 .hp-main{max-width:var(--hp-w);margin:0 auto;padding:3.2rem 1.25rem 4rem}
 .hp-intro{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.3rem}
 .hp-photo{width:92px;height:92px;border-radius:50%;flex:none;background-color:var(--lightgray);background-repeat:no-repeat;display:block}
-body:has(.hp) footer{max-width:44rem!important;margin:0 auto!important;padding:0 1.25rem 2.5rem!important;box-sizing:border-box;width:100%}
 .hp h1{font-size:1.9rem;line-height:1.2;letter-spacing:-.02em;color:var(--dark);margin:0;font-weight:650}
 .hp-role{margin:.25rem 0 0;color:var(--gray);font-size:1rem}
 .hp-bio p{margin:0 0 .8rem;font-size:1.06rem;color:var(--darkgray);word-break:keep-all;text-wrap:pretty}
@@ -101,6 +96,7 @@ a.hp-t:hover{color:var(--secondary)}
 .hp-all{display:inline-block;margin-top:.6rem;font-size:.92rem;color:var(--secondary);font-weight:550}
 @media (max-width:600px){.hp-main{padding-top:2rem}.hp-intro{gap:.9rem}.hp-photo{width:72px;height:72px}.hp h1{font-size:1.55rem}.hp-bio p{font-size:1rem}.hp-links{margin-bottom:1.8rem}}
 `;
+var afterDOMLoaded = `document.addEventListener("nav",function(){var r=document.querySelector("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");function set(l,focus){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;if(focus){var t=r.querySelector('[data-hp-lang="'+l+'"] [data-hp-toggle]');if(t)t.focus()}}var cur=null;try{cur=localStorage.getItem("home-lang")}catch(e){}if(cur&&a.indexOf(cur)>=0)set(cur,false);function onClick(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n,true);return}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:d}}))}}r.addEventListener("click",onClick);if(window.addCleanup)window.addCleanup(function(){r.removeEventListener("click",onClick)});var map=r.getAttribute("data-hp-hash-map");var href=r.getAttribute("data-hp-hash-href");var h=location.hash.slice(1);if(href&&h){try{h=decodeURIComponent(h)}catch(e){}if(!document.getElementById(h)){var m={};try{m=JSON.parse(map||"{}")}catch(e){}location.replace(href+"#"+encodeURIComponent(m[h]||h))}}});`;
 var HomePage = async (userOpts) => {
   const opts = userOpts;
   const slugs = opts?.slugs ?? ["index"];
@@ -118,7 +114,11 @@ var HomePage = async (userOpts) => {
         opts.obsidianOwner
       );
       values.obsidianPlugins = count;
-      values.obsidianDownloads = downloads;
+      const mine = plugins.filter(
+        (p) => String(p.repo ?? "").toLowerCase().startsWith(`${opts.obsidianOwner.toLowerCase()}/`)
+      );
+      const complete = mine.every((p) => typeof stats[p.id]?.downloads === "number");
+      if (complete) values.obsidianDownloads = downloads;
     } catch (error) {
       console.warn(`home-page: Obsidian stats unavailable (${error.message})`);
     }
@@ -131,10 +131,8 @@ var HomePage = async (userOpts) => {
         skipSlugs: [...slugs, ...opts.posts?.skipSlugs ?? []]
       });
       const t = (s) => fill(s, values);
-      const langScript = `(function(){var r=document.currentScript.closest("[data-hp]");var a=${JSON.stringify(langs)};var s=null;try{s=localStorage.getItem("home-lang")}catch(e){}var p=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()});var pick=s&&a.indexOf(s)>=0?s:(p.indexOf(a[0])>=0?a[0]:(a.filter(function(l){return p.indexOf(l)>=0})[0]||a[1]||a[0]));function set(l){r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==l});document.documentElement.lang=l;var n=a[(a.indexOf(l)+1)%a.length];r.querySelectorAll("[data-hp-toggle]").forEach(function(t){t.textContent=n.toUpperCase();t.setAttribute("data-next",n)})}set(pick);r.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-hp-toggle]");if(t){var n=t.getAttribute("data-next");try{localStorage.setItem("home-lang",n)}catch(_){}set(n)}var th=e.target.closest&&e.target.closest("[data-hp-theme]");if(th){var d=document.documentElement.getAttribute("saved-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("saved-theme",d);try{localStorage.setItem("theme",d)}catch(_){}}})})();`;
-      const hashScript = opts.hashRedirect ? `(function(){var h=location.hash.slice(1);if(!h)return;try{h=decodeURIComponent(h)}catch(e){}if(document.getElementById(h))return;var m=${JSON.stringify(opts.hashRedirect.map ?? {})};location.replace(${JSON.stringify(opts.hashRedirect.href)}+"#"+encodeURIComponent(m[h]||h));})();` : "";
-      return /* @__PURE__ */ jsxs("div", { class: "hp", "data-hp": true, children: [
-        hashScript ? /* @__PURE__ */ jsx("script", { dangerouslySetInnerHTML: { __html: hashScript } }) : null,
+      const langScript = `(function(){var r=document.currentScript.closest("[data-hp]");if(!r)return;var a=JSON.parse(r.getAttribute("data-hp-langs")||"[]");var s=null;try{s=localStorage.getItem("home-lang")}catch(e){}var p=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()});var pick=s&&a.indexOf(s)>=0?s:(p.indexOf(a[0])>=0?a[0]:(a.filter(function(l){return p.indexOf(l)>=0})[0]||a[0]));r.querySelectorAll("[data-hp-lang]").forEach(function(b){b.hidden=b.getAttribute("data-hp-lang")!==pick});document.documentElement.lang=pick})();`;
+      return /* @__PURE__ */ jsxs("div", { class: "hp", "data-hp": true, "data-hp-langs": JSON.stringify(langs), "data-hp-hash-href": opts.hashRedirect?.href, "data-hp-hash-map": opts.hashRedirect ? JSON.stringify(opts.hashRedirect.map ?? {}) : void 0, children: [
         langs.map((lang, i) => {
           const c = opts.copy[lang];
           return /* @__PURE__ */ jsxs("div", { "data-hp-lang": lang, lang, hidden: i !== 0, children: [
@@ -142,8 +140,8 @@ var HomePage = async (userOpts) => {
               /* @__PURE__ */ jsx("a", { class: "hp-brand", href: "/", children: c.name }),
               /* @__PURE__ */ jsxs("nav", { children: [
                 (c.nav ?? []).map((l) => /* @__PURE__ */ jsx("a", { href: l.href, children: l.label })),
-                langs.length > 1 ? /* @__PURE__ */ jsx("button", { type: "button", "data-hp-toggle": true, "aria-label": c.toggleLabel ?? "Language", children: (langs[(i + 1) % langs.length] ?? "").toUpperCase() }) : null,
-                /* @__PURE__ */ jsx("button", { type: "button", "data-hp-theme": true, "aria-label": "Theme", children: "\u25D0" })
+                langs.length > 1 ? /* @__PURE__ */ jsx("button", { type: "button", "data-hp-toggle": true, "data-next": langs[(i + 1) % langs.length], "aria-label": c.toggleLabel ?? "Language", children: (langs[(i + 1) % langs.length] ?? "").toUpperCase() }) : null,
+                opts.themeToggle ? /* @__PURE__ */ jsx("button", { type: "button", "data-hp-theme": true, "aria-label": c.themeLabel ?? "Toggle dark mode", children: "\u25D0" }) : null
               ] })
             ] }),
             /* @__PURE__ */ jsxs("main", { class: "hp-main", children: [
@@ -179,6 +177,7 @@ var HomePage = async (userOpts) => {
       ] });
     };
     Component.css = css;
+    Component.afterDOMLoaded = afterDOMLoaded;
     return Component;
   };
   return {
