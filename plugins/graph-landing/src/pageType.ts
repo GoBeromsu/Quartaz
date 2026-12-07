@@ -206,6 +206,12 @@ export interface GraphLandingPageOptions {
    * Only hashes with no matching element on the landing page are redirected.
    */
   hashRedirect?: { href: string; map?: Record<string, string> }
+  /**
+   * JSON file (path from the Quartz working directory) of build-time numbers.
+   * Hero `facts` values and labels may reference its keys as `{key}`, e.g. a
+   * download total refreshed by a script before `quartz build`.
+   */
+  heroStats?: string
   hero?: GraphLandingHeroCopy & {
     /**
      * Alternative copy keyed by primary language subtag (`en`, `ja`, ...).
@@ -308,7 +314,16 @@ export interface GraphLandingHeroCopy {
   /** A small hand-picked reading list under the facts. */
   featured?: {
     label?: string
-    items: Array<{ title: string; href: string; meta?: string }>
+    /** Hand-written entries; used when `frontmatterKey` finds nothing. */
+    items?: Array<{ title: string; href: string; meta?: string }>
+    /**
+     * Pick notes whose frontmatter has this key set (e.g. `featured: true`, or
+     * `featured: 1` to pin an order), newest first. Optional `featuredMeta`
+     * in the note becomes the small label.
+     */
+    frontmatterKey?: string
+    /** How many notes `frontmatterKey` may pick. Default 3. */
+    limit?: number
   }
   actions?: Array<{ label: string; href: string; accent?: boolean }>
 }

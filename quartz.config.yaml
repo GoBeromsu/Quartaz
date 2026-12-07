@@ -136,6 +136,7 @@ plugins:
         labelDistance: 800
         linkResolution: 3
         shareLinkResources: true
+      heroStats: "data/home-stats.json"
       hashRedirect:
         href: "/about"
         map:
@@ -148,14 +149,16 @@ plugins:
         titleEmphasis: "지식 도구"
         lede: "사람이 원하는 일에 집중하도록 돕는 도구를 만들고, 부딪히고 고친 과정을 글로 남깁니다. 기술은 의도를 증폭한다고 믿습니다."
         facts:
-          - value: "7개 · 19,153"
-            label: "Obsidian 커뮤니티 플러그인 · 다운로드 (2026.11)"
+          - value: "{obsidianPlugins}개 · {obsidianDownloads}"
+            label: "Obsidian 커뮤니티 플러그인 · 다운로드 ({statsDate})"
           - value: "EMSE 수정 제출"
             label: "Sheffield 석사 연구 · 1저자"
           - value: "전남대 · Upstage"
             label: "강의 · 멘토링"
         featured:
           label: "대표 글"
+          frontmatterKey: "featured"
+          limit: 3
           items:
             - title: "1만 3천 노트 볼트의 OOM을 잡은 방법"
               href: "/open-connections-oom-13k-notes"
@@ -182,8 +185,8 @@ plugins:
             titleEmphasis: "knowledge tools"
             lede: "I make tools that help people focus on what they actually want to do, and I write up what broke and how I fixed it. I believe technology amplifies intent."
             facts:
-              - value: "7 · 19,153"
-                label: "Obsidian community plugins · downloads (Nov 2026)"
+              - value: "{obsidianPlugins} · {obsidianDownloads}"
+                label: "Obsidian community plugins · downloads ({statsDateEn})"
               - value: "Revised for EMSE"
                 label: "Sheffield MSc research · first author"
               - value: "CNU · Upstage"

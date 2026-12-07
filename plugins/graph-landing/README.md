@@ -438,6 +438,22 @@ hero:
       - { title: "How I fixed OOM in a 13,000-note vault", href: "/open-connections-oom-13k-notes", meta: "Troubleshooting" }
 ```
 
+To keep them current without editing the config, point `heroStats` at a JSON
+file of build-time numbers and reference its keys as `{key}` in a fact's
+`value` or `label` (numbers are printed with thousands separators). Unknown
+keys and a missing file leave the text as written. For the reading list, set
+`featured.frontmatterKey` (e.g. `featured`): notes with that frontmatter key
+are picked, numbered values first (`featured: 1`), then newest, up to
+`featured.limit` (default 3), and a note's `featuredMeta` becomes the small
+label. `items` tops the list up to `limit` when fewer notes opt in.
+
+```yaml
+heroStats: "data/home-stats.json" # e.g. { "downloads": 19509 }
+hero:
+  facts: [{ value: "{downloads}", label: "plugin downloads" }]
+  featured: { label: "Selected writing", frontmatterKey: "featured", limit: 3 }
+```
+
 Both render on the server only, so they need no `data-*` attribute or client
 parser. Omit them, or pass an empty list, and nothing is rendered. Like the
 other fields they can be overridden per language in `translations`.

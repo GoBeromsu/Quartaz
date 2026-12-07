@@ -11,6 +11,9 @@ import {
   pickHeroLanguage,
 } from "../heroLanguage"
 import { profileBlocks } from "../profile"
+import { fillStats, pickFeatured, type HeroStats } from "../heroAuto"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { ProfileSections } from "./ProfileSections"
 // @ts-expect-error - inline script import handled by tsup inline-script-loader
 import graphLandingScript from "../scripts/graph-landing.inline.ts"
@@ -305,6 +308,16 @@ export default ((pageOptions?: GraphLandingPageOptions) => {
   // Runs synchronously where it sits, so the swap lands before first paint.
   const heroLanguageScript = `(function(){var s=document.currentScript;if(!s)return;var r=s.closest(".graph-landing")||s.parentNode;var b=r.querySelectorAll("[data-hero-lang]");var a=[];for(var i=0;i<b.length;i++){var l=b[i].getAttribute("data-hero-lang");if(a.indexOf(l)<0)a.push(l);}var st=null;try{st=localStorage.getItem(${JSON.stringify(HERO_LANGUAGE_STORAGE_KEY)});}catch(e){}var p=navigator.languages||[navigator.language||""];var pick=st&&a.indexOf(st)>=0?st:(${pickHeroLanguage.toString()})(a,p,s.getAttribute("data-hero-fallback"));if(!pick)return;(${applyHeroLanguage.toString()})(r,pick,(${nextHeroLanguage.toString()})(a,pick));})();`
 
+  // Read once per build; a missing or broken file leaves `{key}` text as is.
+  let heroStats: HeroStats = {}
+  if (options.heroStats) {
+    try {
+      heroStats = JSON.parse(readFileSync(resolve(process.cwd(), options.heroStats), "utf8")) as HeroStats
+    } catch {
+      heroStats = {}
+    }
+  }
+
   const GraphLandingConstructor: QuartzComponentConstructor = () => {
     const GraphLanding: QuartzComponent = ({ fileData, cfg, allFiles }: QuartzComponentProps) => {
       const multilingual = fileData.multilingual as MultilingualFields | undefined
@@ -334,7 +347,38 @@ export default ((pageOptions?: GraphLandingPageOptions) => {
       const writingHref = writingSlug ? slugToAbsHref(writingSlug) : null
       const siteTitle = cfg.pageTitle ?? "Graph"
       const graphIndexPath = `${pathToRoot(slug)}/static/graphIndex.json`
-      const heroBlocks = heroCopyBlocks(options.hero, localeId)
+      const heroBlocks = heroCopyBlocks(options.hero, localeId).map((block) => {
+        const featured = block.copy.featured
+        const picked =
+          featured?.frontmatterKey !== undefined
+            ? pickFeatured(allFiles, featured.frontmatterKey, featured.limit ?? 3)
+            : []
+        return {
+          ...block,
+          copy: {
+            ...block.copy,
+            facts: block.copy.facts?.map((fact) => ({
+              value: fillStats(fact.value, heroStats),
+              label: fillStats(fact.label, heroStats),
+            })),
+            featured: featured
+              ? {
+                  ...featured,
+                  // Opted-in notes first, topped up from the hand-written list.
+                  items:
+                    featured.frontmatterKey !== undefined
+                      ? [
+                          ...picked,
+                          ...(featured.items ?? []).filter(
+                            (item) => !picked.some((pick) => pick.href === item.href),
+                          ),
+                        ].slice(0, featured.limit ?? 3)
+                      : (featured.items ?? []),
+                }
+              : undefined,
+          },
+        }
+      })
       // UI strings that sit after the hero copy follow the hero's language:
       // one span per hero language, swapped by the same language script.
       const localized = (pick: (copy: OverlayCopy) => string) =>
@@ -533,13 +577,13 @@ export default ((pageOptions?: GraphLandingPageOptions) => {
                       ))}
                     </dl>
                   ) : null}
-                  {copy.featured && copy.featured.items.length > 0 ? (
+                  {copy.featured && (copy.featured.items ?? []).length > 0 ? (
                     <nav class="graph-landing__featured" aria-label={copy.featured.label}>
                       {copy.featured.label ? (
                         <p class="graph-landing__featured-label">{copy.featured.label}</p>
                       ) : null}
                       <ul>
-                        {copy.featured.items.map((item) => (
+                        {(copy.featured.items ?? []).map((item) => (
                           <li>
                             <a href={item.href}>
                               <span>{item.title}</span>

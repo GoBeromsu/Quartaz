@@ -42,7 +42,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/scripts/graph-landing.inline.test.ts src/locale.test.ts src/heroLanguage.test.ts src/profile.test.ts",
+    "test": "tsx --test src/scripts/graph-landing.inline.test.ts src/locale.test.ts src/heroLanguage.test.ts src/profile.test.ts src/heroAuto.test.ts",
     "prepack": "npm test && npm run typecheck && npm run build"
   },
   "peerDependencies": {

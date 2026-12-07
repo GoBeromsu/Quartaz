@@ -1,3 +1,6 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+
 // src/heroLanguage.ts
 function pickHeroLanguage(available, preferred, fallback) {
   for (var h2 = 0; h2 < preferred.length; h2++) {
@@ -73,6 +76,38 @@ function profileImageAttrs(image) {
     alt: image.alt ?? "",
     ...sized ? { width: image.width, height: image.height } : {}
   };
+}
+
+// src/heroAuto.ts
+function fillStats(text, stats) {
+  return text.replace(/\{([A-Za-z0-9_.-]+)\}/g, (whole, key) => {
+    const value = stats[key];
+    if (value === void 0 || value === null) return whole;
+    return typeof value === "number" ? value.toLocaleString("en-US") : String(value);
+  });
+}
+function timeOf(file) {
+  const raw = file.dates?.created ?? file.frontmatter?.date_created ?? file.frontmatter?.date;
+  const time = raw instanceof Date ? raw.getTime() : typeof raw === "string" ? Date.parse(raw) : NaN;
+  return Number.isFinite(time) ? time : 0;
+}
+function pickFeatured(files, key, limit) {
+  const rank = (file) => {
+    const value = file.frontmatter?.[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : Number.POSITIVE_INFINITY;
+  };
+  return files.filter((file) => {
+    const value = file.frontmatter?.[key];
+    return typeof file.slug === "string" && value !== void 0 && value !== false && value !== null && value !== 0;
+  }).slice().sort((a2, b2) => rank(a2) - rank(b2) || timeOf(b2) - timeOf(a2) || String(a2.slug).localeCompare(String(b2.slug))).slice(0, Math.max(0, limit)).map((file) => {
+    const title = file.frontmatter?.title;
+    const meta = file.frontmatter?.featuredMeta;
+    return {
+      title: typeof title === "string" && title.trim() ? title : String(file.slug),
+      href: `/${String(file.slug).replace(/^\/+/, "")}`,
+      ...typeof meta === "string" && meta.trim() ? { meta } : {}
+    };
+  });
 }
 var l;
 function S(n2) {
@@ -3096,6 +3131,14 @@ var GraphLanding_default = ((pageOptions) => {
     return blocks;
   }
   const heroLanguageScript = `(function(){var s=document.currentScript;if(!s)return;var r=s.closest(".graph-landing")||s.parentNode;var b=r.querySelectorAll("[data-hero-lang]");var a=[];for(var i=0;i<b.length;i++){var l=b[i].getAttribute("data-hero-lang");if(a.indexOf(l)<0)a.push(l);}var st=null;try{st=localStorage.getItem(${JSON.stringify(HERO_LANGUAGE_STORAGE_KEY)});}catch(e){}var p=navigator.languages||[navigator.language||""];var pick=st&&a.indexOf(st)>=0?st:(${pickHeroLanguage.toString()})(a,p,s.getAttribute("data-hero-fallback"));if(!pick)return;(${applyHeroLanguage.toString()})(r,pick,(${nextHeroLanguage.toString()})(a,pick));})();`;
+  let heroStats = {};
+  if (options.heroStats) {
+    try {
+      heroStats = JSON.parse(readFileSync(resolve(process.cwd(), options.heroStats), "utf8"));
+    } catch {
+      heroStats = {};
+    }
+  }
   const GraphLandingConstructor = () => {
     const GraphLanding = ({ fileData, cfg, allFiles }) => {
       const multilingual = fileData.multilingual;
@@ -3122,7 +3165,30 @@ var GraphLanding_default = ((pageOptions) => {
       const writingHref = writingSlug ? slugToAbsHref(writingSlug) : null;
       const siteTitle = cfg.pageTitle ?? "Graph";
       const graphIndexPath = `${pathToRoot(slug)}/static/graphIndex.json`;
-      const heroBlocks = heroCopyBlocks(options.hero, localeId);
+      const heroBlocks = heroCopyBlocks(options.hero, localeId).map((block) => {
+        const featured = block.copy.featured;
+        const picked = featured?.frontmatterKey !== void 0 ? pickFeatured(allFiles, featured.frontmatterKey, featured.limit ?? 3) : [];
+        return {
+          ...block,
+          copy: {
+            ...block.copy,
+            facts: block.copy.facts?.map((fact) => ({
+              value: fillStats(fact.value, heroStats),
+              label: fillStats(fact.label, heroStats)
+            })),
+            featured: featured ? {
+              ...featured,
+              // Opted-in notes first, topped up from the hand-written list.
+              items: featured.frontmatterKey !== void 0 ? [
+                ...picked,
+                ...(featured.items ?? []).filter(
+                  (item) => !picked.some((pick) => pick.href === item.href)
+                )
+              ].slice(0, featured.limit ?? 3) : featured.items ?? []
+            } : void 0
+          }
+        };
+      });
       const localized = (pick) => heroBlocks.length > 1 ? heroBlocks.map((block) => /* @__PURE__ */ u2("span", { "data-hero-lang": block.lang, lang: block.lang, hidden: block.hidden, children: pick(overlayCopyForLocale(block.lang)) })) : pick(copy);
       const heroToggleLang = nextHeroLanguage(
         heroBlocks.map((block) => block.lang),
@@ -3297,9 +3363,9 @@ var GraphLanding_default = ((pageOptions) => {
                     /* @__PURE__ */ u2("dt", { children: fact.label }),
                     /* @__PURE__ */ u2("dd", { children: fact.value })
                   ] })) }) : null,
-                  copy2.featured && copy2.featured.items.length > 0 ? /* @__PURE__ */ u2("nav", { class: "graph-landing__featured", "aria-label": copy2.featured.label, children: [
+                  copy2.featured && (copy2.featured.items ?? []).length > 0 ? /* @__PURE__ */ u2("nav", { class: "graph-landing__featured", "aria-label": copy2.featured.label, children: [
                     copy2.featured.label ? /* @__PURE__ */ u2("p", { class: "graph-landing__featured-label", children: copy2.featured.label }) : null,
-                    /* @__PURE__ */ u2("ul", { children: copy2.featured.items.map((item) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: item.href, children: [
+                    /* @__PURE__ */ u2("ul", { children: (copy2.featured.items ?? []).map((item) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: item.href, children: [
                       /* @__PURE__ */ u2("span", { children: item.title }),
                       item.meta ? /* @__PURE__ */ u2("small", { children: item.meta }) : null
                     ] }) })) })
