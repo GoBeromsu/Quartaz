@@ -8,7 +8,7 @@ const footerLinks = {
   GitHub: "https://github.com/GoBeromsu",
   YouTube: "https://www.youtube.com/@beomsuKoh",
   LinkedIn: "https://www.linkedin.com/in/beomsu-koh/",
-  X: "https://x.com/BeromArtDev",
+  X: "https://x.com/beomsu_koh",
   Medium: "https://medium.com/@beromkoh",
   Tistory: "https://berom.tistory.com/",
   Email: "mailto:gobeumsu@gmail.com",
