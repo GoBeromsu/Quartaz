@@ -995,7 +995,7 @@ plugins:
       verification:
         naver-site-verification: "31a1eec34657f6659b7d1f6a6b62646cadec7410"
       robotsExtra:
-        - "#DaumWebMasterTool:95a2bb45ee0c6895a9240149d947258db4252c0f604772b5571ec45f63b9e66e:h3eFpSw+Zii7FXTJQZjnsQ=="
+        - "#DaumWebMasterTool:9abf5150ee3bf1b32907702b1a3c13a905926fdf93b300f9c5430659a6a30250:h3eFpSw+Zii7FXTJQZjnsQ=="
       indexNowKey: "176abf946ec87135be1131bd7b0bb4ff"
       llms:
         summary: |-
