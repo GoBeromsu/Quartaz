@@ -18,6 +18,7 @@ Quartaz is a Quartz v5 fork for publishing the Ataraxia knowledge base. The repo
 
 - `quartz/`: Quartz engine, CLI, plugin loader, and core emitters.
 - `plugins/graph-landing/`: reusable graph page-type package.
+- `plugins/site-seo/`: everything search engines read (canonical, JSON-LD, robots.txt, sitemap, RSS, llms.txt, redirects). Edit `index.ts`, then rebuild `dist` with `npx esbuild plugins/site-seo/index.ts --bundle --format=esm --platform=node --external:preact --outfile=plugins/site-seo/dist/index.js`. A note can set `seoTitle` to change only the browser and search title.
 - `plugins/permalink-slug/`, `plugins/legacy-frontmatter-dates/`: tiny frontmatter transformers (flat `permalink` URLs, legacy date keys).
 - `.github/workflows/`: repository CI and release lanes.
 - `scripts/`: site/content operations. `scripts/watch-content.mjs` is destructive site synchronization (`rsync --delete`), not a release command.

@@ -50,8 +50,9 @@ configuration:
   links:
     markdownLinkResolution: shortest
   contentIndex:
-    enableSiteMap: true
-    enableRSS: true
+    # plugins/site-seo writes sitemap.xml and index.xml without tag and folder listings
+    enableSiteMap: false
+    enableRSS: false
 plugins:
   - source: ./plugins/legacy-frontmatter-dates
     enabled: true
@@ -965,6 +966,76 @@ plugins:
     enabled: true
   - source: "@quartz-community/cname"
     enabled: true
+  - source: ./plugins/site-seo
+    enabled: true
+    options:
+      person:
+        name: "Beomsu Koh"
+        alternateName: ["고범수"]
+        jobTitle: ["AI Engineer", "Educator"]
+        description: "지식 관리와 AI 에이전트로 일하는 방법을 만들고 가르치는 AI 엔지니어이자 교육자 고범수(Beomsu Koh)입니다."
+        image: "/static/home/beomsu-thumbs-up.jpg"
+        email: "mailto:gobeumsu@gmail.com"
+        alumniOf: ["University of Sheffield", "전남대학교"]
+        knowsAbout:
+          - "AI agents"
+          - "Personal knowledge management"
+          - "Obsidian"
+          - "Software engineering research"
+          - "Small language models"
+        sameAs:
+          - "https://github.com/GoBeromsu"
+          - "https://www.linkedin.com/in/beomsu-koh/"
+          - "https://orcid.org/0009-0004-2742-2200"
+          - "https://x.com/beomsu_koh"
+          - "https://www.youtube.com/@beomsuKoh"
+          - "https://medium.com/@beromkoh"
+          - "https://berom.tistory.com/"
+          - "https://huggingface.co/Berom0227"
+      verification:
+        naver-site-verification: "31a1eec34657f6659b7d1f6a6b62646cadec7410"
+      robotsExtra:
+        - "#DaumWebMasterTool:95a2bb45ee0c6895a9240149d947258db4252c0f604772b5571ec45f63b9e66e:h3eFpSw+Zii7FXTJQZjnsQ=="
+      indexNowKey: "176abf946ec87135be1131bd7b0bb4ff"
+      llms:
+        summary: |-
+          - 하는 일: AI 엔지니어, 교육자. Obsidian 커뮤니티 플러그인, MCP 서버, 에이전트 스킬을 만들어 공개합니다.
+          - 연구: Detecting Multiple Semantic Concerns in Tangled Code Commits (https://arxiv.org/abs/2601.21298)
+          - 연락: gobeumsu@gmail.com
+          - Beomsu Koh is an AI engineer and educator in South Korea. The About page is in English; most articles are in Korean.
+        featured:
+          - open-connections-oom-13k-notes
+          - oss-hub-lcp-and-agent-guardrails
+          - xm32-mcp-osc-emulator
+          - scene-search-vs-edit-point-recommendation
+          - generative-ai-through-knowledge-management-day-2
+          - agent-driven-development-process
+          - agent-manual-build-your-own-skill
+          - ai-research-context-restoration-and-knowledge-management-workflow
+          - scaling-llm-multi-agent-collaboration-review
+          - pth-to-gguf-pipeline
+      # URLs Google still remembers from the old locale and folder structure
+      redirects:
+        "ko/2025-retrospective": "2025-retrospective"
+        "ko/quartz-blog-setup-2025": "quartz-blog-setup-2025"
+        "ko/scaling-llm-multi-agent-collaboration-review": "scaling-llm-multi-agent-collaboration-review"
+        "ko/upstage-solar-skill-creator": "upstage-solar-skill-creator"
+        "ko/gain-vs-fader": "gain-vs-fader"
+        "ko/just-write": "just-write"
+        "ko/about": "about"
+        "ko/writing": "writing"
+        "ko/graph": "index"
+        "en/2025-retrospective": "2025-retrospective"
+        "en/quartz-blog-setup-2025": "quartz-blog-setup-2025"
+        "en/scaling-llm-multi-agent-collaboration-review": "scaling-llm-multi-agent-collaboration-review"
+        "en/upstage-solar-skill-creator": "upstage-solar-skill-creator"
+        "en/gain-vs-fader": "gain-vs-fader"
+        "en/just-write": "just-write"
+        "en/beauty-of-youth": "beauty-of-youth"
+        "en/agent-driven-development-process": "agent-driven-development-process"
+        "articles/2026-06-15-새벽에-끄적끄적": "2026-06-15-dawn-notes"
+        "articles/한국에-돌아온-후-근황": "after-returning-to-korea"
+        "articles/upstage-와-n8n-을-활용한-지옥의-폴더-정리": "taming-the-folder-hell-with-upstage-and-n8n"
   - source: "@quartz-community/content-page"
     enabled: true
   - source: "@quartz-community/folder-page"

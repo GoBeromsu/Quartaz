@@ -1,0 +1,26 @@
+{
+  "name": "site-seo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "quartz": {
+    "name": "site-seo",
+    "displayName": "Site SEO",
+    "description": "Canonical URLs, structured data, robots.txt, sitemap, RSS, llms.txt and redirects for search engines.",
+    "version": "1.0.0",
+    "category": [
+      "emitter"
+    ],
+    "defaultEnabled": true,
+    "defaultOrder": 50,
+    "defaultOptions": {}
+  }
+}

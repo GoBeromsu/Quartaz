@@ -4,7 +4,9 @@ authorship: mixed
 created_by: user
 date_created: 2026-01-18
 date_modified: 2026-11-25
-description: "Public About page of beomsukoh.com. Introduces Beomsu Koh in the first person: mission, current work, open-source tools (Obsidian plugins, MCP servers, agent skills), research, teaching, awards, bio and contact. Update it together with the home-page profile when the CV changes."
+description: "About Beomsu Koh (고범수), AI engineer and educator: current work, open-source Obsidian plugins and MCP servers, software-engineering research, teaching, awards and contact."
+lang: en
+seoTitle: "About Beomsu Koh (고범수) | AI Engineer and Educator"
 permalink: about
 tags:
   - digital-garden
