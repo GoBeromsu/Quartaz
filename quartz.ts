@@ -2,7 +2,30 @@ import * as Component from "./quartz/components"
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
 import { PageTypeDispatcher } from "./quartz/plugins/pageTypes"
 
+import type { BuildCtx } from "./quartz/util/ctx"
+
 const config = await loadQuartzConfig()
+
+// Satori embeds the selected fonts, without the browser's Korean system fallback.
+// Scope the change to the card renderer; the website keeps its own typography.
+function socialCardContext(ctx: BuildCtx): BuildCtx {
+  const { cfg } = ctx
+  const { configuration } = cfg
+  const { theme } = configuration
+  const typography = { ...theme.typography, header: "Noto Sans KR", body: "Noto Sans KR" }
+  return {
+    ...ctx,
+    cfg: { ...cfg, configuration: { ...configuration, theme: { ...theme, typography } } },
+  }
+}
+
+const cards = config.plugins.emitters.find((plugin) => plugin.name === "CustomOgImages")
+if (cards) {
+  const { emit, partialEmit } = cards
+  cards.emit = (ctx, ...args) => emit(socialCardContext(ctx), ...args)
+  if (partialEmit)
+    cards.partialEmit = (ctx, ...args) => partialEmit(socialCardContext(ctx), ...args)
+}
 
 const footerLinks = {
   GitHub: "https://github.com/GoBeromsu",
